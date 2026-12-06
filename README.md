@@ -1,4 +1,4 @@
-# 🐾 MeowMed — Patient Medication Assistant (Version P)
+#  MeowMed — Patient Medication Assistant (Version P)
 
 > **Disclaimer:** MeowMed is a university teaching prototype developed for educational and research evaluation purposes only. It does **not** provide medical advice, diagnosis, or treatment recommendations. Always consult a qualified physician or pharmacist.
 
@@ -6,7 +6,7 @@
 
 ---
 
-## ✨ Key Features & Safety Guardrails
+##  Key Features & Safety Guardrails
 
 - **Multi-Agent A2A Architecture (`src/agents/a2a_network.py`):** Coordinates `OrchestratorAgent`, `SchedulingAgent`, `InteractionCheckerAgent`, and `LeafletQAAgent`.
 - **Two Dedicated MCP Servers (`src/mcp_servers/`):**
@@ -18,7 +18,7 @@
 
 ---
 
-## 📁 Repository Structure
+##  Repository Structure
 
 ```text
 ASE/
