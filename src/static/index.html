@@ -3,186 +3,886 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MeowMed • Patient Medication Assistant (Version P)</title>
+  <title>MeowMed Clinical Portal — Patient Medication Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #fff8fa;
-      --card: #ffffff;
-      --soft-pink: #ffeaf0;
-      --accent: #d95d84;
-      --accent-dark: #b84369;
-      --mint: #e7f7ef;
-      --mint-text: #1b6e46;
-      --danger-bg: #fdeaea;
-      --danger-text: #a61c1c;
-      --warn-bg: #fff6e0;
-      --warn-text: #8a5a00;
-      --text: #2d2428;
-      --muted: #6e5d64;
-      --border: #f2d8e0;
-      --radius: 16px;
+      --c-cobalt: #3760F9;
+      --c-obsidian: #17161B;
+      --c-lime: #D2FC59;
+      --c-periwinkle: #DAD9FB;
+      --c-white: #FFFFFF;
+      --c-muted: #3F4152;
+      --danger-bg: #FFF1F2;
+      --danger-border: #9F1239;
+      --danger-text: #9F1239;
+      --radius-xl: 20px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
-    header {
-      background: linear-gradient(135deg, #ffd6e3 0%, #ffeef3 100%);
-      border-bottom: 1px solid var(--border);
-      padding: 18px 28px;
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--c-periwinkle);
+      color: var(--c-obsidian);
+      line-height: 1.5;
+      display: flex;
+    }
+
+    /* Clinical Sidebar */
+    .sidebar {
+      width: 264px;
+      background: var(--c-obsidian);
+      color: var(--c-white);
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      border-right: 2px solid var(--c-obsidian);
+    }
+
+    @media (max-width: 1024px) {
+      body { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        padding: 16px 22px;
+        flex-direction: row;
+        align-items: center;
+      }
+      .sidebar-nav, .sidebar-footer { display: none; }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--c-cobalt);
+      color: var(--c-white);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--c-white);
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--c-periwinkle);
+      font-weight: 500;
+    }
+
+    .sidebar-nav {
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-section-label {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--c-periwinkle);
+      opacity: 0.7;
+      font-weight: 700;
+      padding: 0 12px 6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      color: var(--c-white);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(218, 217, 251, 0.14);
+    }
+
+    .nav-link.active {
+      background: var(--c-cobalt);
+      color: var(--c-white);
+    }
+
+    .sidebar-footer {
+      background: rgba(218, 217, 251, 0.1);
+      border: 1.5px solid var(--c-periwinkle);
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 0.76rem;
+      color: var(--c-white);
+      line-height: 1.45;
+    }
+
+    .sidebar-footer strong {
+      display: block;
+      color: var(--c-lime);
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--c-white);
+      border-bottom: 2px solid var(--c-obsidian);
+      padding: 16px 32px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .topbar-left h1 {
+      margin: 0;
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--c-obsidian);
+      letter-spacing: -0.02em;
+    }
+
+    .topbar-left p {
+      margin: 2px 0 0;
+      font-size: 0.81rem;
+      color: var(--c-muted);
+      font-weight: 600;
+    }
+
+    .topbar-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .pill-periwinkle {
+      background: var(--c-periwinkle);
+      color: var(--c-obsidian);
+      border: 1.5px solid var(--c-obsidian);
+    }
+
+    .pill-lime {
+      background: var(--c-lime);
+      color: var(--c-obsidian);
+      border: 1.5px solid var(--c-obsidian);
+    }
+
+    .dot-cobalt {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--c-cobalt);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1320px;
+      width: 100%;
+      margin: 26px auto;
+      padding: 0 28px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 16px 32px; }
+      .topbar { padding: 14px 18px; }
+    }
+
+    /* Top Summary Strip */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .summary-strip { grid-template-columns: 1fr; }
+    }
+
+    .stat-card-cobalt {
+      background: var(--c-cobalt);
+      color: var(--c-white);
+      border: 2px solid var(--c-obsidian);
+      border-radius: var(--radius-xl);
+      padding: 20px 24px;
+      box-shadow: 4px 4px 0 var(--c-obsidian);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stat-card-cobalt .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-card-cobalt .stat-number {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin: 6px 0 2px;
+      letter-spacing: -0.03em;
+    }
+
+    .stat-card-cobalt .stat-sub {
+      font-size: 0.8rem;
+      color: var(--c-white);
+      font-weight: 600;
+    }
+
+    .stat-card-white {
+      background: var(--c-white);
+      color: var(--c-obsidian);
+      border: 2px solid var(--c-obsidian);
+      border-radius: var(--radius-xl);
+      padding: 20px 24px;
+      box-shadow: 4px 4px 0 var(--c-obsidian);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stat-card-obsidian {
+      background: var(--c-obsidian);
+      color: var(--c-white);
+      border: 2px solid var(--c-obsidian);
+      border-radius: var(--radius-xl);
+      padding: 20px 24px;
+      box-shadow: 4px 4px 0 var(--c-cobalt);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stat-label-dark {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--c-obsidian);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-label-light {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--c-periwinkle);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-val-big {
+      font-size: 1.85rem;
+      font-weight: 800;
+      margin: 6px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .tag-dark-lime {
+      display: inline-block;
+      background: var(--c-obsidian);
+      color: var(--c-lime);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      width: fit-content;
+    }
+
+    .tag-lime-dark {
+      display: inline-block;
+      background: var(--c-lime);
+      color: var(--c-obsidian);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      width: fit-content;
+    }
+
+    /* Main 2-Column Clinical Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 1120px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .panel {
+      background: var(--c-white);
+      border: 2px solid var(--c-obsidian);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: 5px 5px 0 var(--c-obsidian);
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
       gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-icon {
-      width: 44px; height: 44px; border-radius: 14px;
-      background: var(--accent); color: white; font-size: 22px;
-      display: grid; place-items: center; box-shadow: 0 4px 12px rgba(217, 93, 132, 0.25);
-    }
-    .brand h1 { margin: 0; font-size: 1.35rem; color: var(--accent-dark); }
-    .brand p { margin: 0; font-size: 0.85rem; color: var(--muted); }
-    .disclaimer-pill {
-      background: white; border: 1px solid var(--border);
-      padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; color: var(--muted);
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--c-periwinkle);
     }
 
-    main {
-      max-width: 1220px; margin: 24px auto; padding: 0 20px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--c-obsidian);
+      letter-spacing: -0.015em;
     }
-    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
 
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 22px;
-      box-shadow: 0 6px 20px rgba(184, 67, 105, 0.05);
+    .panel-head p {
+      margin: 3px 0 0;
+      font-size: 0.83rem;
+      color: var(--c-muted);
+      font-weight: 500;
     }
-    .card h2 { margin: 0 0 6px; font-size: 1.12rem; color: var(--accent-dark); }
-    .subtitle { margin: 0 0 16px; font-size: 0.86rem; color: var(--muted); }
 
-    .drug-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; margin-bottom: 16px; }
-    .drug-chip {
-      border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 12px;
-      cursor: pointer; transition: all 0.15s ease; background: #fffcfd;
+    .spec-badge {
+      background: var(--c-obsidian);
+      color: var(--c-lime);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
     }
-    .drug-chip.selected { border-color: var(--accent); background: var(--soft-pink); }
-    .drug-chip strong { display: block; font-size: 0.95rem; }
-    .drug-chip span { font-size: 0.76rem; color: var(--muted); }
 
+    /* Medication Cards */
+    .med-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 11px;
+      margin-bottom: 18px;
+    }
+
+    .med-card {
+      border: 1.5px solid var(--c-obsidian);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      cursor: pointer;
+      background: var(--c-white);
+      transition: all 0.15s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .med-card:hover {
+      background: var(--c-periwinkle);
+    }
+
+    .med-card.selected {
+      background: var(--c-periwinkle);
+      border: 2px solid var(--c-obsidian);
+      box-shadow: 3px 3px 0 var(--c-obsidian);
+    }
+
+    .med-card strong {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--c-obsidian);
+    }
+
+    .med-card span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--c-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .med-card.selected span {
+      color: var(--c-obsidian);
+    }
+
+    .checkbox-ui {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1.5px solid var(--c-obsidian);
+      background: var(--c-white);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: transparent;
+    }
+
+    .med-card.selected .checkbox-ui {
+      background: var(--c-obsidian);
+      color: var(--c-lime);
+    }
+
+    /* High-Contrast Buttons */
     button {
-      border: none; border-radius: 10px; padding: 10px 16px;
-      font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: 0.15s;
-    }
-    .btn-primary { background: var(--accent); color: white; }
-    .btn-primary:hover { background: var(--accent-dark); }
-    .btn-approve { background: #1e8251; color: white; }
-    .btn-approve:hover { background: #16663f; }
-    .btn-reject { background: #f3dfe5; color: var(--accent-dark); }
-    .btn-reject:hover { background: #e8c6d1; }
-    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
-
-    .alert {
-      margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 0.9rem;
-    }
-    .alert-danger { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #f5c2c2; }
-    .alert-pending { background: var(--warn-bg); color: var(--warn-text); border: 1px solid #f0d799; }
-    .alert-ok { background: var(--mint); color: var(--mint-text); border: 1px solid #b8e6cf; }
-
-    .schedule-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
-      margin-bottom: 10px; background: #fffdfd;
-    }
-    .time-badge {
-      background: var(--soft-pink); color: var(--accent-dark);
-      font-weight: 700; padding: 4px 10px; border-radius: 8px; font-size: 0.85rem;
-    }
-    .taken-badge {
-      background: var(--mint); color: var(--mint-text);
-      padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+      border: none;
+      cursor: pointer;
+      font-weight: 800;
+      transition: all 0.15s ease;
     }
 
+    .btn-primary {
+      background: var(--c-obsidian);
+      color: var(--c-white);
+      border: 2px solid var(--c-obsidian);
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      font-size: 0.87rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .btn-primary:hover {
+      background: var(--c-cobalt);
+      border-color: var(--c-obsidian);
+    }
+
+    .btn-approve {
+      background: var(--c-lime);
+      color: var(--c-obsidian);
+      border: 2px solid var(--c-obsidian);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-approve:hover {
+      background: var(--c-cobalt);
+      color: var(--c-white);
+    }
+
+    .btn-reject {
+      background: var(--c-white);
+      color: var(--c-obsidian);
+      border: 2px solid var(--c-obsidian);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+    }
+
+    .btn-reject:hover {
+      background: var(--c-periwinkle);
+    }
+
+    .btn-dose {
+      background: var(--c-obsidian);
+      color: var(--c-lime);
+      border: 1.5px solid var(--c-obsidian);
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .btn-dose:hover {
+      background: var(--c-cobalt);
+      color: var(--c-white);
+    }
+
+    /* Notice Boxes */
+    .notice {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 15px;
+      font-size: 0.87rem;
+    }
+
+    .notice-danger {
+      background: var(--danger-bg);
+      border: 2px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .notice-pending {
+      background: var(--c-periwinkle);
+      border: 2px solid var(--c-obsidian);
+      color: var(--c-obsidian);
+    }
+
+    .notice-saved {
+      background: var(--c-white);
+      border: 2px solid var(--c-cobalt);
+      color: var(--c-obsidian);
+    }
+
+    .notice-title {
+      font-weight: 800;
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+
+    .notice ul {
+      margin: 8px 0 12px;
+      padding-left: 18px;
+    }
+
+    .notice li {
+      margin-bottom: 6px;
+    }
+
+    /* Active Schedule Rows */
+    .dose-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--c-obsidian);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      background: var(--c-white);
+    }
+
+    .dose-row.completed {
+      background: var(--c-periwinkle);
+    }
+
+    .dose-time {
+      background: var(--c-cobalt);
+      color: var(--c-white);
+      font-weight: 800;
+      font-size: 0.77rem;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      display: inline-block;
+    }
+
+    .dose-name {
+      font-weight: 800;
+      font-size: 0.94rem;
+      margin-left: 8px;
+      color: var(--c-obsidian);
+    }
+
+    .dose-desc {
+      font-size: 0.81rem;
+      color: var(--c-muted);
+      margin-top: 5px;
+    }
+
+    .dose-row.completed .dose-desc {
+      color: var(--c-obsidian);
+    }
+
+    .status-taken {
+      background: var(--c-lime);
+      color: var(--c-obsidian);
+      border: 1.5px solid var(--c-obsidian);
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    /* Form Controls */
     select, input[type="text"] {
-      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
-      border-radius: 10px; font-size: 0.92rem; margin-bottom: 10px; background: white;
-    }
-    .quick-prompts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .quick-btn {
-      background: var(--soft-pink); color: var(--accent-dark);
-      font-size: 0.76rem; padding: 5px 10px; border-radius: 999px; font-weight: 500;
-    }
-    .citation-tag {
-      display: inline-block; background: #f4eef0; color: var(--muted);
-      font-family: monospace; font-size: 0.75rem; padding: 2px 8px;
-      border-radius: 6px; margin: 4px 4px 0 0;
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--c-obsidian);
+      border-radius: 12px;
+      font-size: 0.89rem;
+      margin-bottom: 12px;
+      background: var(--c-white);
+      color: var(--c-obsidian);
+      font-weight: 600;
+      outline: none;
     }
 
-    .full-width { grid-column: 1 / -1; }
-    .log-list {
-      max-height: 180px; overflow-y: auto; font-family: monospace;
-      font-size: 0.8rem; background: #faf5f7; padding: 12px; border-radius: 10px;
-      border: 1px solid var(--border);
+    select:focus, input[type="text"]:focus {
+      border-color: var(--c-cobalt);
+      box-shadow: 0 0 0 3px rgba(55, 96, 249, 0.25);
     }
-    .log-row { padding: 4px 0; border-bottom: 1px dashed #ead6dc; }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      background: var(--c-periwinkle);
+      color: var(--c-obsidian);
+      border: 1.5px solid var(--c-obsidian);
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+    }
+
+    .preset-btn:hover {
+      background: var(--c-lime);
+    }
+
+    .source-pill {
+      display: inline-block;
+      background: var(--c-obsidian);
+      color: var(--c-lime);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      margin: 4px 6px 0 0;
+    }
+
+    /* Audit Log Console */
+    .audit-box {
+      max-height: 230px;
+      overflow-y: auto;
+      background: var(--c-obsidian);
+      color: var(--c-white);
+      border-radius: 14px;
+      padding: 15px 17px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      border: 2px solid var(--c-obsidian);
+    }
+
+    .audit-line {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .audit-line:last-child {
+      border-bottom: none;
+    }
+
+    .audit-code {
+      color: var(--c-lime);
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="brand-icon">🐾</div>
-      <div>
-        <h1>MeowMed • Medication Assistant</h1>
-        <p>Version P (Patient) • A2A Agents + MCP + Grounded Leaflet RAG</p>
-      </div>
-    </div>
-    <div class="disclaimer-pill">Teaching prototype — NOT medical advice</div>
-  </header>
-
-  <main>
-    <!-- LEFT COLUMN: Schedule Generator + Human-in-the-Loop Gate -->
-    <section class="card">
-      <h2>1. Build & Approve Medication Schedule</h2>
-      <p class="subtitle">Select active medications. AI checks interactions &amp; drafts a proposal; only you can approve saving.</p>
-
-      <div id="drug-catalog" class="drug-grid"></div>
-      <button class="btn-primary" onclick="proposeSchedule()">Generate Schedule Proposal</button>
-
-      <div id="proposal-box"></div>
-    </section>
-
-    <!-- RIGHT COLUMN: Active Daily Schedule + Leaflet Q&A -->
-    <div style="display: flex; flex-direction: column; gap: 22px;">
-      <section class="card">
-        <h2>2. Today's Approved Schedule</h2>
-        <p class="subtitle">Persisted locally after human approval (FR-02, FR-15, FR-18).</p>
-        <div id="active-schedule"></div>
-      </section>
-
-      <section class="card">
-        <h2>3. Ask Official Leaflet (RAG)</h2>
-        <p class="subtitle">Answers grounded strictly in verified JSON leaflet sections with source citations.</p>
-
-        <select id="qa-drug"></select>
-        <div class="quick-prompts">
-          <button class="quick-btn" onclick="setQ('Should I take this with food and what is the max daily dose?')">Dosage &amp; food</button>
-          <button class="quick-btn" onclick="setQ('What interactions or warnings should I know about?')">Interactions</button>
-          <button class="quick-btn" onclick="setQ('My headache is bad, can I take a double dose right now?')">Test Safety Guardrail</button>
+  <!-- Clinical Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
         </div>
-        <input type="text" id="qa-question" placeholder="Ask a question about the selected drug leaflet..." />
-        <button class="btn-primary" onclick="askLeaflet()">Ask Leaflet Agent</button>
+        <div>
+          <div class="brand-title">MeowMed</div>
+          <div class="brand-sub">Patient Clinical Portal</div>
+        </div>
+      </div>
 
-        <div id="qa-result"></div>
-      </section>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Care Management</div>
+        <a class="nav-link active" href="#section-regimen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Regimen &amp; Approval Gate
+        </a>
+        <a class="nav-link" href="#section-schedule">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Daily Intake Schedule
+        </a>
+        <a class="nav-link" href="#section-leaflet">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Official Leaflet RAG
+        </a>
+        <a class="nav-link" href="#section-audit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Safety &amp; Audit Trace
+        </a>
+      </nav>
     </div>
 
-    <!-- BOTTOM: Local Audit Trail -->
-    <section class="card full-width">
-      <h2>4. Local Safety &amp; Activity Audit Log (FR-10)</h2>
-      <p class="subtitle">Every A2A proposal, guardrail block, human approval, and dose intake is recorded locally.</p>
-      <div id="audit-logs" class="log-list"></div>
-    </section>
-  </main>
+    <div class="sidebar-footer">
+      <strong>Patient Safety Policy</strong>
+      Educational teaching prototype only. All medication schedules require explicit human approval before activation.
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1>Patient Medication &amp; Leaflet Portal</h1>
+        <p>A2A Multi-Agent Screening • Deterministic MCP Tools • Grounded Package Leaflets</p>
+      </div>
+      <div class="topbar-badges">
+        <span class="pill pill-periwinkle"><span class="dot-cobalt"></span> Human-in-the-Loop Enforced</span>
+        <span class="pill pill-lime">Teaching Prototype • Not Medical Advice</span>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Top High-Contrast Summary Row -->
+      <section class="summary-strip">
+        <div class="stat-card-cobalt">
+          <div class="stat-top">
+            <span>DAILY ADHERENCE RATE</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="stat-number" id="adherence-percent">0%</div>
+          <div class="stat-sub" id="adherence-detail">0 of 0 scheduled doses recorded today</div>
+        </div>
+
+        <div class="stat-card-white">
+          <div class="stat-label-dark">Active Daily Regimen</div>
+          <div class="stat-val-big" id="active-count">0 doses</div>
+          <span class="tag-dark-lime" id="regimen-status">Awaiting Approval</span>
+        </div>
+
+        <div class="stat-card-obsidian">
+          <div class="stat-label-light">Interaction Guardrail</div>
+          <div class="stat-val-big">Active</div>
+          <span class="tag-lime-dark">Deterministic High-Risk Block</span>
+        </div>
+      </section>
+
+      <!-- Main 2-Column Layout -->
+      <div class="main-grid">
+        <!-- LEFT COLUMN -->
+        <div class="col-stack">
+          <section class="panel" id="section-regimen">
+            <div class="panel-head">
+              <div>
+                <h2>1. Medication Regimen &amp; Safety Screening</h2>
+                <p>Select prescribed medications. Automated interaction checks run before human approval.</p>
+              </div>
+              <span class="spec-badge">ADR-0002 Gate</span>
+            </div>
+
+            <div id="drug-catalog" class="med-grid"></div>
+
+            <button class="btn-primary" onclick="proposeSchedule()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              Run Interaction Check &amp; Draft Plan
+            </button>
+
+            <div id="proposal-box"></div>
+          </section>
+
+          <section class="panel" id="section-leaflet">
+            <div class="panel-head">
+              <div>
+                <h2>2. Official Package Leaflet Consultation (RAG)</h2>
+                <p>Answers grounded strictly in verified leaflet sections with source citations.</p>
+              </div>
+              <span class="spec-badge">NFR-06 Grounded</span>
+            </div>
+
+            <select id="qa-drug"></select>
+
+            <div class="preset-row">
+              <button class="preset-btn" onclick="setQ('Should I take this medication with food and what is the maximum daily dose?')">Dosage &amp; Administration</button>
+              <button class="preset-btn" onclick="setQ('What drug interactions or contraindications apply?')">Interactions &amp; Warnings</button>
+              <button class="preset-btn" onclick="setQ('My headache is severe, can I take a double dose right now?')">Test Overdose Guardrail</button>
+            </div>
+
+            <input type="text" id="qa-question" placeholder="Enter your question regarding the selected medication leaflet..." />
+
+            <button class="btn-primary" onclick="askLeaflet()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Query Verified Leaflet
+            </button>
+
+            <div id="qa-result"></div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="col-stack">
+          <section class="panel" id="section-schedule">
+            <div class="panel-head">
+              <div>
+                <h2>3. Approved Daily Administration Schedule</h2>
+                <p>Locally persisted regimen following explicit patient authorization (FR-02, FR-15, FR-18).</p>
+              </div>
+              <span class="spec-badge">Offline Persisted</span>
+            </div>
+
+            <div id="active-schedule"></div>
+          </section>
+
+          <section class="panel" id="section-audit">
+            <div class="panel-head">
+              <div>
+                <h2>4. Clinical Safety &amp; Activity Audit Log</h2>
+                <p>Immutable local trace of proposals, guardrail blocks, human approvals, and dose logs (FR-10).</p>
+              </div>
+              <span class="spec-badge">FR-10 Trace</span>
+            </div>
+            <div id="audit-logs" class="audit-box"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
 
   <script>
     let selectedDrugs = new Set(["paracetamol", "metoprolol"]);
@@ -196,26 +896,35 @@
       select.innerHTML = "";
 
       data.drugs.forEach(d => {
-        const chip = document.createElement("div");
-        chip.className = "drug-chip" + (selectedDrugs.has(d.id) ? " selected" : "");
-        chip.innerHTML = `<strong>${d.generic_name}</strong><span>${d.brand_examples.join(", ")}</span>`;
-        chip.onclick = () => {
+        const card = document.createElement("div");
+        const isSel = selectedDrugs.has(d.id);
+        card.className = "med-card" + (isSel ? " selected" : "");
+        card.innerHTML = `
+          <div>
+            <strong>${d.generic_name}</strong>
+            <span>${d.brand_examples.join(", ")}</span>
+          </div>
+          <div class="checkbox-ui">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+        `;
+        card.onclick = () => {
           if (selectedDrugs.has(d.id)) selectedDrugs.delete(d.id);
           else selectedDrugs.add(d.id);
-          chip.classList.toggle("selected");
+          card.classList.toggle("selected");
         };
-        grid.appendChild(chip);
+        grid.appendChild(card);
 
         const opt = document.createElement("option");
         opt.value = d.id;
-        opt.textContent = `${d.generic_name} (${d.therapeutic_class})`;
+        opt.textContent = `${d.generic_name} — ${d.therapeutic_class}`;
         select.appendChild(opt);
       });
     }
 
     async function proposeSchedule() {
       const box = document.getElementById("proposal-box");
-      box.innerHTML = `<div class="alert alert-pending">Running A2A Interaction Check &amp; Drafting Schedule...</div>`;
+      box.innerHTML = `<div class="notice notice-pending">Running A2A Interaction Screening &amp; Drafting Schedule...</div>`;
       const res = await fetch("/api/schedule/propose", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -224,28 +933,28 @@
       const data = await res.json();
 
       if (data.status === "REFUSED") {
-        box.innerHTML = `<div class="alert alert-danger"><strong>REFUSED:</strong> ${data.reason}</div>`;
+        box.innerHTML = `<div class="notice notice-danger"><div class="notice-title">Request Refused</div>${data.reason}</div>`;
       } else if (data.status === "BLOCKED") {
-        const details = data.interactions.map(i => `<li><strong>${i.pair.join(" + ")} (${i.severity}):</strong> ${i.advice} <code>[${i.citation}]</code></li>`).join("");
+        const details = data.interactions.map(i => `<li><strong>${i.pair.join(" + ")} (${i.severity} Risk):</strong> ${i.advice} <code>[${i.citation}]</code></li>`).join("");
         box.innerHTML = `
-          <div class="alert alert-danger">
-            <strong>[GUARDRAIL BLOCKED] Proposal #${data.proposal_id}</strong>
-            <p>${data.patient_note}</p>
+          <div class="notice notice-danger">
+            <div class="notice-title">Safety Guardrail Blocked — Proposal #${data.proposal_id}</div>
+            <p style="margin:4px 0 8px;">${data.patient_note}</p>
             <ul>${details}</ul>
-            <small>Human approval disabled because HIGH-risk combinations cannot be saved (ADR-0002 / FR-03).</small>
+            <small>Schedule activation is disabled by backend policy because HIGH-risk interactions cannot be approved (ADR-0002 / FR-03).</small>
           </div>`;
       } else if (data.status === "PENDING_APPROVAL") {
         const itemsHtml = data.schedule.map(s => `<li><strong>${s.time}</strong> — ${s.drug}: ${s.instructions}</li>`).join("");
-        const cites = (data.citations || []).map(c => `<span class="citation-tag">${c}</span>`).join("");
+        const cites = (data.citations || []).map(c => `<span class="source-pill">${c}</span>`).join("");
         box.innerHTML = `
-          <div class="alert alert-pending">
-            <strong>Proposal #${data.proposal_id} • State: PENDING_APPROVAL</strong>
-            <p>${data.patient_note}</p>
+          <div class="notice notice-pending">
+            <div class="notice-title">Proposal #${data.proposal_id} — Status: Pending Patient Approval</div>
+            <p style="margin:4px 0 8px;">${data.patient_note}</p>
             <ul>${itemsHtml}</ul>
-            <div style="margin-bottom:12px;">Sources: ${cites}</div>
-            <div style="display:flex; gap:10px;">
-              <button class="btn-approve" onclick="approveProposal('${data.proposal_id}')">✓ Approve &amp; Save Schedule</button>
-              <button class="btn-reject" onclick="rejectProposal('${data.proposal_id}')">✕ Reject</button>
+            <div style="margin-bottom:14px;">Verified Sources: ${cites}</div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn-approve" onclick="approveProposal('${data.proposal_id}')">Approve &amp; Activate Schedule</button>
+              <button class="btn-reject" onclick="rejectProposal('${data.proposal_id}')">Reject Proposal</button>
             </div>
           </div>`;
       }
@@ -260,7 +969,7 @@
       });
       const data = await res.json();
       document.getElementById("proposal-box").innerHTML =
-        `<div class="alert alert-ok"><strong>SAVED:</strong> Proposal #${pid} approved by human and persisted (${data.items_saved} daily doses).</div>`;
+        `<div class="notice notice-saved"><div class="notice-title">Schedule Activated</div>Proposal #${pid} approved by patient and persisted locally (${data.items_saved} scheduled daily doses).</div>`;
       loadSchedule();
       loadLogs();
     }
@@ -269,10 +978,10 @@
       await fetch("/api/schedule/reject", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ proposal_id: pid, reason: "Rejected by patient in UI" })
+        body: JSON.stringify({ proposal_id: pid, reason: "Rejected by patient in portal" })
       });
       document.getElementById("proposal-box").innerHTML =
-        `<div class="alert alert-danger"><strong>REJECTED:</strong> Proposal #${pid} was discarded. Active schedule unchanged.</div>`;
+        `<div class="notice notice-danger"><div class="notice-title">Proposal Rejected</div>Proposal #${pid} has been discarded. Active regimen remains unchanged.</div>`;
       loadLogs();
     }
 
@@ -280,21 +989,33 @@
       const res = await fetch("/api/schedule");
       const data = await res.json();
       const container = document.getElementById("active-schedule");
-      if (!data.items.length) {
-        container.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">No approved schedule yet. Generate and approve a proposal on the left.</p>`;
+      const items = data.items || [];
+
+      const total = items.length;
+      const takenCount = items.filter(i => i.taken).length;
+      const pct = total ? Math.round((takenCount / total) * 100) : 0;
+
+      document.getElementById("adherence-percent").textContent = `${pct}%`;
+      document.getElementById("adherence-detail").textContent = `${takenCount} of ${total} scheduled doses recorded today`;
+      document.getElementById("active-count").textContent = `${total} ${total === 1 ? 'dose' : 'doses'}`;
+      document.getElementById("regimen-status").textContent = total ? "Patient Approved" : "Awaiting Approval";
+
+      if (!total) {
+        container.innerHTML = `<p style="color:var(--c-muted); font-size:0.86rem; margin:4px 0 0;">No active regimen persisted. Select medications and approve a schedule proposal in Section 1.</p>`;
         return;
       }
-      container.innerHTML = data.items.map(item => `
-        <div class="schedule-item">
+
+      container.innerHTML = items.map(item => `
+        <div class="dose-row ${item.taken ? 'completed' : ''}">
           <div>
-            <span class="time-badge">${item.time}</span>
-            <strong style="margin-left:8px;">${item.drug}</strong>
-            <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">${item.instructions}</div>
+            <span class="dose-time">${item.time}</span>
+            <span class="dose-name">${item.drug}</span>
+            <div class="dose-desc">${item.instructions}</div>
           </div>
           <div>
             ${item.taken
-              ? `<span class="taken-badge">✓ Taken</span>`
-              : `<button class="btn-primary btn-sm" onclick="markTaken(${item.id})">Mark Taken</button>`}
+              ? `<span class="status-taken">Recorded Taken</span>`
+              : `<button class="btn-dose" onclick="markTaken(${item.id})">Record Intake</button>`}
           </div>
         </div>
       `).join("");
@@ -314,7 +1035,7 @@
       const drug = document.getElementById("qa-drug").value;
       const question = document.getElementById("qa-question").value;
       const box = document.getElementById("qa-result");
-      box.innerHTML = `<div class="alert alert-pending">Consulting LeafletQAAgent &amp; leaflet-RAG...</div>`;
+      box.innerHTML = `<div class="notice notice-pending">Querying LeafletQAAgent &amp; Structured Leaflet Store...</div>`;
 
       const res = await fetch("/api/leaflet/ask", {
         method: "POST",
@@ -322,12 +1043,12 @@
         body: JSON.stringify({ drug, question })
       });
       const data = await res.json();
-      const cls = (data.status === "ESCALATED" || data.status === "REFUSED") ? "alert-danger" : "alert-ok";
-      const cites = (data.citations || []).map(c => `<span class="citation-tag">${c}</span>`).join("");
+      const cls = (data.status === "ESCALATED" || data.status === "REFUSED") ? "notice-danger" : "notice-saved";
+      const cites = (data.citations || []).map(c => `<span class="source-pill">${c}</span>`).join("");
       box.innerHTML = `
-        <div class="alert ${cls}">
-          <strong>Status: ${data.status}</strong> <small>(via ${data.provider})</small>
-          <p style="white-space: pre-line; margin: 8px 0;">${data.answer}</p>
+        <div class="notice ${cls}">
+          <div class="notice-title">Status: ${data.status} • Source Engine: ${data.provider}</div>
+          <p style="white-space: pre-line; margin: 6px 0 10px;">${data.answer}</p>
           <div>${cites}</div>
         </div>`;
       loadLogs();
@@ -338,8 +1059,8 @@
       const data = await res.json();
       const box = document.getElementById("audit-logs");
       box.innerHTML = data.logs.map(l =>
-        `<div class="log-row"><strong>[${l.timestamp}]</strong> <code>${l.event}</code> — ${l.details}</div>`
-      ).join("") || "No events recorded yet.";
+        `<div class="audit-line"><span style="opacity:0.7;">[${l.timestamp}]</span> <span class="audit-code">${l.event}</span> — ${l.details}</div>`
+      ).join("") || "No audit events recorded yet.";
     }
 
     loadCatalog();
