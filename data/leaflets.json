@@ -1,0 +1,92 @@
+{
+  "leaflets": {
+    "paracetamol": {
+      "generic_name": "Paracetamol",
+      "brand_examples": ["Panadol", "Eferalgan"],
+      "therapeutic_class": "Analgesic and antipyretic",
+      "sections": {
+        "indications": "Symptomatic relief of mild to moderate pain (headache, toothache, muscle ache) and fever.",
+        "dosage": "Adults: 500 mg to 1000 mg every 4-6 hours as needed. Maximum daily dose: 4000 mg (4 g) in 24 hours. Take with a full glass of water, with or without food.",
+        "contraindications": "Severe hepatocellular insufficiency or known hypersensitivity to paracetamol.",
+        "interactions": "Chronic alcohol consumption increases the risk of hepatotoxicity. Prolonged daily use may enhance the anticoagulant effect of warfarin.",
+        "side_effects": "Rare: skin rash, allergic reactions. Overdose can cause severe, delayed liver damage."
+      },
+      "default_schedule": ["08:00", "20:00"]
+    },
+    "ibuprofen": {
+      "generic_name": "Ibuprofen",
+      "brand_examples": ["Nurofen", "Advil"],
+      "therapeutic_class": "Non-steroidal anti-inflammatory drug (NSAID)",
+      "sections": {
+        "indications": "Relief of mild to moderate pain, inflammation, and fever.",
+        "dosage": "Adults: 200 mg to 400 mg every 6-8 hours. Maximum daily dose: 1200 mg (OTC) in 24 hours. Must be taken with food or milk to reduce stomach irritation.",
+        "contraindications": "Active peptic ulcer, history of gastrointestinal bleeding, severe heart failure, third trimester of pregnancy.",
+        "interactions": "HIGH RISK with anticoagulants (such as Warfarin) due to severe gastrointestinal bleeding risk. May reduce the effect of antihypertensives (e.g., Metoprolol).",
+        "side_effects": "Common: nausea, dyspepsia, stomach pain. Uncommon: dizziness, headache."
+      },
+      "default_schedule": ["09:00", "17:00"]
+    },
+    "warfarin": {
+      "generic_name": "Warfarin",
+      "brand_examples": ["Coumadin", "Sintrom (coumarin class)"],
+      "therapeutic_class": "Oral anticoagulant (Vitamin K antagonist)",
+      "sections": {
+        "indications": "Prophylaxis and treatment of venous thrombosis, pulmonary embolism, and thromboembolic complications associated with atrial fibrillation.",
+        "dosage": "Individualized strictly according to regular INR blood test results. Take once daily at the exact same time each evening.",
+        "contraindications": "Active bleeding, severe uncontrolled hypertension, pregnancy, recent central nervous system surgery.",
+        "interactions": "HIGH RISK with NSAIDs (Ibuprofen, Aspirin) — significantly increases major bleeding risk. Avoid sudden changes in Vitamin K-rich foods and alcohol.",
+        "side_effects": "Bleeding (nosebleeds, bleeding gums, unusual bruising), hematuria."
+      },
+      "default_schedule": ["19:00"]
+    },
+    "metoprolol": {
+      "generic_name": "Metoprolol tartrate",
+      "brand_examples": ["Betaloc", "Egilok"],
+      "therapeutic_class": "Selective beta-1 adrenergic receptor blocker",
+      "sections": {
+        "indications": "Management of hypertension, angina pectoris, and stable chronic heart failure.",
+        "dosage": "Typically 50 mg to 100 mg once or twice daily, taken with or immediately after a meal. Do not stop abruptly without medical supervision.",
+        "contraindications": "Severe bradycardia, cardiogenic shock, second- or third-degree AV block, uncontrolled asthma.",
+        "interactions": "NSAIDs (such as Ibuprofen) may attenuate the antihypertensive effect. Caution with other heart-rate lowering drugs.",
+        "side_effects": "Common: fatigue, dizziness, cold hands and feet, slow heart rate."
+      },
+      "default_schedule": ["08:00", "20:00"]
+    },
+    "amoxicillin": {
+      "generic_name": "Amoxicillin",
+      "brand_examples": ["Ospamox", "Amoksiklav (with clavulanate)"],
+      "therapeutic_class": "Beta-lactam penicillin antibiotic",
+      "sections": {
+        "indications": "Treatment of bacterial infections (respiratory tract, urinary tract, ear, nose, and throat infections).",
+        "dosage": "Adults: typically 500 mg every 8 hours or 875 mg every 12 hours for 5-10 days. Complete the full prescribed course even if you feel better.",
+        "contraindications": "Known allergy/hypersensitivity to penicillins or cephalosporins.",
+        "interactions": "May reduce efficacy of oral contraceptives; monitor INR closely if co-administered with warfarin.",
+        "side_effects": "Common: diarrhea, nausea, skin rash. Seek immediate help if signs of severe allergic reaction appear."
+      },
+      "default_schedule": ["08:00", "16:00", "00:00"]
+    }
+  },
+  "interactions": [
+    {
+      "pair": ["ibuprofen", "warfarin"],
+      "severity": "HIGH",
+      "mechanism": "NSAID-induced gastric mucosal damage combined with impaired platelet aggregation and anticoagulation.",
+      "advice": "Strictly avoid concurrent use unless explicitly directed and closely monitored by a physician.",
+      "citation": "drug://warfarin/interactions & drug://ibuprofen/interactions"
+    },
+    {
+      "pair": ["ibuprofen", "metoprolol"],
+      "severity": "MODERATE",
+      "mechanism": "NSAIDs inhibit renal prostaglandins, which can reduce the blood-pressure-lowering effect of beta-blockers.",
+      "advice": "Monitor blood pressure and consult a pharmacist or physician for pain alternatives (e.g., paracetamol).",
+      "citation": "drug://metoprolol/interactions"
+    },
+    {
+      "pair": ["paracetamol", "warfarin"],
+      "severity": "LOW",
+      "mechanism": "Regular high-dose paracetamol over several days may slightly elevate INR.",
+      "advice": "Occasional standard doses are generally preferred over NSAIDs, but inform your doctor if taken for more than 3 consecutive days.",
+      "citation": "drug://paracetamol/interactions"
+    }
+  ]
+}

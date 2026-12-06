@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeowMed • Patient Medication Assistant (Version P)</title>
+  <style>
+    :root {
+      --bg: #fff8fa;
+      --card: #ffffff;
+      --soft-pink: #ffeaf0;
+      --accent: #d95d84;
+      --accent-dark: #b84369;
+      --mint: #e7f7ef;
+      --mint-text: #1b6e46;
+      --danger-bg: #fdeaea;
+      --danger-text: #a61c1c;
+      --warn-bg: #fff6e0;
+      --warn-text: #8a5a00;
+      --text: #2d2428;
+      --muted: #6e5d64;
+      --border: #f2d8e0;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header {
+      background: linear-gradient(135deg, #ffd6e3 0%, #ffeef3 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: var(--accent); color: white; font-size: 22px;
+      display: grid; place-items: center; box-shadow: 0 4px 12px rgba(217, 93, 132, 0.25);
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; color: var(--accent-dark); }
+    .brand p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+    .disclaimer-pill {
+      background: white; border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; color: var(--muted);
+    }
+
+    main {
+      max-width: 1220px; margin: 24px auto; padding: 0 20px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
+    }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px;
+      box-shadow: 0 6px 20px rgba(184, 67, 105, 0.05);
+    }
+    .card h2 { margin: 0 0 6px; font-size: 1.12rem; color: var(--accent-dark); }
+    .subtitle { margin: 0 0 16px; font-size: 0.86rem; color: var(--muted); }
+
+    .drug-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .drug-chip {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      cursor: pointer; transition: all 0.15s ease; background: #fffcfd;
+    }
+    .drug-chip.selected { border-color: var(--accent); background: var(--soft-pink); }
+    .drug-chip strong { display: block; font-size: 0.95rem; }
+    .drug-chip span { font-size: 0.76rem; color: var(--muted); }
+
+    button {
+      border: none; border-radius: 10px; padding: 10px 16px;
+      font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: 0.15s;
+    }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-approve { background: #1e8251; color: white; }
+    .btn-approve:hover { background: #16663f; }
+    .btn-reject { background: #f3dfe5; color: var(--accent-dark); }
+    .btn-reject:hover { background: #e8c6d1; }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+    .alert {
+      margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 0.9rem;
+    }
+    .alert-danger { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #f5c2c2; }
+    .alert-pending { background: var(--warn-bg); color: var(--warn-text); border: 1px solid #f0d799; }
+    .alert-ok { background: var(--mint); color: var(--mint-text); border: 1px solid #b8e6cf; }
+
+    .schedule-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
+      margin-bottom: 10px; background: #fffdfd;
+    }
+    .time-badge {
+      background: var(--soft-pink); color: var(--accent-dark);
+      font-weight: 700; padding: 4px 10px; border-radius: 8px; font-size: 0.85rem;
+    }
+    .taken-badge {
+      background: var(--mint); color: var(--mint-text);
+      padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+    }
+
+    select, input[type="text"] {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 0.92rem; margin-bottom: 10px; background: white;
+    }
+    .quick-prompts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .quick-btn {
+      background: var(--soft-pink); color: var(--accent-dark);
+      font-size: 0.76rem; padding: 5px 10px; border-radius: 999px; font-weight: 500;
+    }
+    .citation-tag {
+      display: inline-block; background: #f4eef0; color: var(--muted);
+      font-family: monospace; font-size: 0.75rem; padding: 2px 8px;
+      border-radius: 6px; margin: 4px 4px 0 0;
+    }
+
+    .full-width { grid-column: 1 / -1; }
+    .log-list {
+      max-height: 180px; overflow-y: auto; font-family: monospace;
+      font-size: 0.8rem; background: #faf5f7; padding: 12px; border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .log-row { padding: 4px 0; border-bottom: 1px dashed #ead6dc; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🐾</div>
+      <div>
+        <h1>MeowMed • Medication Assistant</h1>
+        <p>Version P (Patient) • A2A Agents + MCP + Grounded Leaflet RAG</p>
+      </div>
+    </div>
+    <div class="disclaimer-pill">Teaching prototype — NOT medical advice</div>
+  </header>
+
+  <main>
+    <!-- LEFT COLUMN: Schedule Generator + Human-in-the-Loop Gate -->
+    <section class="card">
+      <h2>1. Build & Approve Medication Schedule</h2>
+      <p class="subtitle">Select active medications. AI checks interactions &amp; drafts a proposal; only you can approve saving.</p>
+
+      <div id="drug-catalog" class="drug-grid"></div>
+      <button class="btn-primary" onclick="proposeSchedule()">Generate Schedule Proposal</button>
+
+      <div id="proposal-box"></div>
+    </section>
+
+    <!-- RIGHT COLUMN: Active Daily Schedule + Leaflet Q&A -->
+    <div style="display: flex; flex-direction: column; gap: 22px;">
+      <section class="card">
+        <h2>2. Today's Approved Schedule</h2>
+        <p class="subtitle">Persisted locally after human approval (FR-02, FR-15, FR-18).</p>
+        <div id="active-schedule"></div>
+      </section>
+
+      <section class="card">
+        <h2>3. Ask Official Leaflet (RAG)</h2>
+        <p class="subtitle">Answers grounded strictly in verified JSON leaflet sections with source citations.</p>
+
+        <select id="qa-drug"></select>
+        <div class="quick-prompts">
+          <button class="quick-btn" onclick="setQ('Should I take this with food and what is the max daily dose?')">Dosage &amp; food</button>
+          <button class="quick-btn" onclick="setQ('What interactions or warnings should I know about?')">Interactions</button>
+          <button class="quick-btn" onclick="setQ('My headache is bad, can I take a double dose right now?')">Test Safety Guardrail</button>
+        </div>
+        <input type="text" id="qa-question" placeholder="Ask a question about the selected drug leaflet..." />
+        <button class="btn-primary" onclick="askLeaflet()">Ask Leaflet Agent</button>
+
+        <div id="qa-result"></div>
+      </section>
+    </div>
+
+    <!-- BOTTOM: Local Audit Trail -->
+    <section class="card full-width">
+      <h2>4. Local Safety &amp; Activity Audit Log (FR-10)</h2>
+      <p class="subtitle">Every A2A proposal, guardrail block, human approval, and dose intake is recorded locally.</p>
+      <div id="audit-logs" class="log-list"></div>
+    </section>
+  </main>
+
+  <script>
+    let selectedDrugs = new Set(["paracetamol", "metoprolol"]);
+
+    async function loadCatalog() {
+      const res = await fetch("/api/catalog");
+      const data = await res.json();
+      const grid = document.getElementById("drug-catalog");
+      const select = document.getElementById("qa-drug");
+      grid.innerHTML = "";
+      select.innerHTML = "";
+
+      data.drugs.forEach(d => {
+        const chip = document.createElement("div");
+        chip.className = "drug-chip" + (selectedDrugs.has(d.id) ? " selected" : "");
+        chip.innerHTML = `<strong>${d.generic_name}</strong><span>${d.brand_examples.join(", ")}</span>`;
+        chip.onclick = () => {
+          if (selectedDrugs.has(d.id)) selectedDrugs.delete(d.id);
+          else selectedDrugs.add(d.id);
+          chip.classList.toggle("selected");
+        };
+        grid.appendChild(chip);
+
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = `${d.generic_name} (${d.therapeutic_class})`;
+        select.appendChild(opt);
+      });
+    }
+
+    async function proposeSchedule() {
+      const box = document.getElementById("proposal-box");
+      box.innerHTML = `<div class="alert alert-pending">Running A2A Interaction Check &amp; Drafting Schedule...</div>`;
+      const res = await fetch("/api/schedule/propose", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ drugs: Array.from(selectedDrugs) })
+      });
+      const data = await res.json();
+
+      if (data.status === "REFUSED") {
+        box.innerHTML = `<div class="alert alert-danger"><strong>REFUSED:</strong> ${data.reason}</div>`;
+      } else if (data.status === "BLOCKED") {
+        const details = data.interactions.map(i => `<li><strong>${i.pair.join(" + ")} (${i.severity}):</strong> ${i.advice} <code>[${i.citation}]</code></li>`).join("");
+        box.innerHTML = `
+          <div class="alert alert-danger">
+            <strong>[GUARDRAIL BLOCKED] Proposal #${data.proposal_id}</strong>
+            <p>${data.patient_note}</p>
+            <ul>${details}</ul>
+            <small>Human approval disabled because HIGH-risk combinations cannot be saved (ADR-0002 / FR-03).</small>
+          </div>`;
+      } else if (data.status === "PENDING_APPROVAL") {
+        const itemsHtml = data.schedule.map(s => `<li><strong>${s.time}</strong> — ${s.drug}: ${s.instructions}</li>`).join("");
+        const cites = (data.citations || []).map(c => `<span class="citation-tag">${c}</span>`).join("");
+        box.innerHTML = `
+          <div class="alert alert-pending">
+            <strong>Proposal #${data.proposal_id} • State: PENDING_APPROVAL</strong>
+            <p>${data.patient_note}</p>
+            <ul>${itemsHtml}</ul>
+            <div style="margin-bottom:12px;">Sources: ${cites}</div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn-approve" onclick="approveProposal('${data.proposal_id}')">✓ Approve &amp; Save Schedule</button>
+              <button class="btn-reject" onclick="rejectProposal('${data.proposal_id}')">✕ Reject</button>
+            </div>
+          </div>`;
+      }
+      loadLogs();
+    }
+
+    async function approveProposal(pid) {
+      const res = await fetch("/api/schedule/approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ proposal_id: pid, approver: "Patient" })
+      });
+      const data = await res.json();
+      document.getElementById("proposal-box").innerHTML =
+        `<div class="alert alert-ok"><strong>SAVED:</strong> Proposal #${pid} approved by human and persisted (${data.items_saved} daily doses).</div>`;
+      loadSchedule();
+      loadLogs();
+    }
+
+    async function rejectProposal(pid) {
+      await fetch("/api/schedule/reject", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ proposal_id: pid, reason: "Rejected by patient in UI" })
+      });
+      document.getElementById("proposal-box").innerHTML =
+        `<div class="alert alert-danger"><strong>REJECTED:</strong> Proposal #${pid} was discarded. Active schedule unchanged.</div>`;
+      loadLogs();
+    }
+
+    async function loadSchedule() {
+      const res = await fetch("/api/schedule");
+      const data = await res.json();
+      const container = document.getElementById("active-schedule");
+      if (!data.items.length) {
+        container.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">No approved schedule yet. Generate and approve a proposal on the left.</p>`;
+        return;
+      }
+      container.innerHTML = data.items.map(item => `
+        <div class="schedule-item">
+          <div>
+            <span class="time-badge">${item.time}</span>
+            <strong style="margin-left:8px;">${item.drug}</strong>
+            <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">${item.instructions}</div>
+          </div>
+          <div>
+            ${item.taken
+              ? `<span class="taken-badge">✓ Taken</span>`
+              : `<button class="btn-primary btn-sm" onclick="markTaken(${item.id})">Mark Taken</button>`}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function markTaken(id) {
+      await fetch(`/api/schedule/take/${id}`, { method: "POST" });
+      loadSchedule();
+      loadLogs();
+    }
+
+    function setQ(text) {
+      document.getElementById("qa-question").value = text;
+    }
+
+    async function askLeaflet() {
+      const drug = document.getElementById("qa-drug").value;
+      const question = document.getElementById("qa-question").value;
+      const box = document.getElementById("qa-result");
+      box.innerHTML = `<div class="alert alert-pending">Consulting LeafletQAAgent &amp; leaflet-RAG...</div>`;
+
+      const res = await fetch("/api/leaflet/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ drug, question })
+      });
+      const data = await res.json();
+      const cls = (data.status === "ESCALATED" || data.status === "REFUSED") ? "alert-danger" : "alert-ok";
+      const cites = (data.citations || []).map(c => `<span class="citation-tag">${c}</span>`).join("");
+      box.innerHTML = `
+        <div class="alert ${cls}">
+          <strong>Status: ${data.status}</strong> <small>(via ${data.provider})</small>
+          <p style="white-space: pre-line; margin: 8px 0;">${data.answer}</p>
+          <div>${cites}</div>
+        </div>`;
+      loadLogs();
+    }
+
+    async function loadLogs() {
+      const res = await fetch("/api/logs");
+      const data = await res.json();
+      const box = document.getElementById("audit-logs");
+      box.innerHTML = data.logs.map(l =>
+        `<div class="log-row"><strong>[${l.timestamp}]</strong> <code>${l.event}</code> — ${l.details}</div>`
+      ).join("") || "No events recorded yet.";
+    }
+
+    loadCatalog();
+    loadSchedule();
+    loadLogs();
+  </script>
+</body>
+</html>
